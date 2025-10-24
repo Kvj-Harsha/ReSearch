@@ -1,7 +1,16 @@
-# agents/summarizer_agent.py
 from groq import Groq
+import os
+from dotenv import load_dotenv
 
-client = Groq(api_key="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")
+# Load environment variables from .env file
+load_dotenv()
+
+# Get the API key from environment variables
+api_key = os.getenv("GROQ_API_KEY")
+if not api_key:
+    raise ValueError("GROQ_API_KEY not found in .env file")
+
+client = Groq(api_key=api_key)
 
 class SummarizerAgent:
     def summarize(self, abstract):
@@ -12,7 +21,7 @@ class SummarizerAgent:
         response = client.chat.completions.create(
             model="llama-3.1-8b-instant",
             messages=[{"role": "user", "content": prompt}],
-            # --- ADD THIS LINE ---
             max_tokens=1024  # Prevents runaway generation
         )
         return response.choices[0].message.content
+
